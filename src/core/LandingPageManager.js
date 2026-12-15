@@ -1,8 +1,7 @@
-import { FaultyTerminal } from '../landing/FaultyTerminal.js';
-
 export class LandingPageManager {
         constructor({ root, bgHost, playBtn, quitBtn, continueBtn, continueCaptionEl, onPlay, onContinue }) {
         this.root = root;
+        this.bgHost = bgHost;
         this.playBtn = playBtn;
         this.quitBtn = quitBtn;
         this.continueBtn = continueBtn;
@@ -11,25 +10,14 @@ export class LandingPageManager {
         this.onContinue = onContinue;
         this._resumable = false;
         this._mounted = false;
-
-        this.background = new FaultyTerminal(bgHost, {
-            scale: 1.5,
-            gridMul: [2, 1],
-            digitSize: 1.2,
-            timeScale: 1,
-            scanlineIntensity: 1,
-            glitchAmount: 1,
-            flickerAmount: 1,
-            noiseAmp: 1,
-            chromaticAberration: 0,
-            dither: 0,
-            curvature: 0,
-            tint: '#A7EF9E',
-            mouseReact: true,
-            mouseStrength: 0.35,
-            pageLoadAnimation: true,
-            brightness: 0.65,
-        });
+        this._bgVideo = bgHost && bgHost.tagName === 'VIDEO' ? bgHost : null;
+        if (this._bgVideo) {
+            this._bgVideo.muted = true;
+            this._bgVideo.playsInline = true;
+            this._handleFirstInteraction = this._handleFirstInteraction.bind(this);
+            this.root.addEventListener('pointerdown', this._handleFirstInteraction);
+            this.root.addEventListener('keydown', this._handleFirstInteraction);
+        }
 
         this._handlePlay = this._handlePlay.bind(this);
         this._handleContinue = this._handleContinue.bind(this);
@@ -69,10 +57,30 @@ export class LandingPageManager {
         this.playBtn.classList.toggle('landing-btn-secondary', hasSave);
     }
 
+        _playBackgroundVideo() {
+        const video = this._bgVideo;
+        if (!video) return;
+        try {
+            video.currentTime = video.currentTime || 0;
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {});
+            }
+        } catch (err) {
+            console.warn('[HER STORY] Landing background video playback was blocked.', err);
+        }
+    }
+
+        _handleFirstInteraction() {
+        this._playBackgroundVideo();
+        this.root.removeEventListener('pointerdown', this._handleFirstInteraction);
+        this.root.removeEventListener('keydown', this._handleFirstInteraction);
+    }
+
         mount() {
         if (this._mounted) return;
         this._mounted = true;
-        this.background.start();
+        this._playBackgroundVideo();
     }
 
         showAgain() {
@@ -81,6 +89,7 @@ export class LandingPageManager {
         this.playBtn.disabled = false;
         if (this.continueBtn) this.continueBtn.disabled = false;
         if (!this._mounted) this.mount();
+        else this._playBackgroundVideo();
     }
 
         async _fadeOutAndRequestFullscreen() {
