@@ -19,7 +19,6 @@ const ALL_APP_IDS = [
 ];
 
 const CORNER_BUTTON_APP_IDS = {
-    'help': 'btn-help-system',
     'case-archive': 'btn-case-archive',
 };
 
@@ -479,6 +478,12 @@ export class DevTools {
             btn.addEventListener('click', () => this.os.launchApp(appId));
             grid.appendChild(btn);
         });
+        const helpTestBtn = document.createElement('button');
+        helpTestBtn.className = 'dev-tools-btn dev-tools-case-btn';
+        helpTestBtn.textContent = 'help';
+        helpTestBtn.title = 'Open help';
+        helpTestBtn.addEventListener('click', () => this.os.openHelp?.('case'));
+        grid.appendChild(helpTestBtn);
         Object.entries(CORNER_BUTTON_APP_IDS).forEach(([appId, btnId]) => {
             const btn = document.createElement('button');
             btn.className = 'dev-tools-btn dev-tools-case-btn';
@@ -492,6 +497,7 @@ export class DevTools {
 
             ALL_APP_IDS.forEach(id => stateManager.unlockApp(id));
             ALL_APP_IDS.forEach(id => this.os.launchApp(id));
+            this.os.openHelp?.('case');
             Object.values(CORNER_BUTTON_APP_IDS).forEach(btnId => document.getElementById(btnId)?.click());
         });
         this.panelEl.querySelector('#dev-tools-close-all-apps').addEventListener('click', () => {
