@@ -11,6 +11,7 @@ const ICON_W = 84;
 const ICON_H = 92;
 
 export const WALLPAPERS = [
+    { id: 'windowsxp', name: 'Windows XP 4K', file: 'windows_xp_4k.jpg' },
     { id: 'blueprint', name: 'Blueprint', file: 'blueprint.jpg' },
     { id: 'satellite', name: 'Satellite Earth', file: 'satellite.jpg' },
     { id: 'worldmap', name: 'World Map', file: 'worldmap.jpg' },
@@ -35,7 +36,11 @@ export class DesktopManager {
 
         this._loadPositionState();
         this._seenIds = new Set(stateManager.get('seen_desktop_icons') || []);
-        this.applyWallpaper(stateManager.get('wallpaper') || 'blueprint');
+        const savedWallpaper = stateManager.get('wallpaper');
+        const forceXpDefault = !stateManager.get('wallpaper_xp4k_default');
+        if (forceXpDefault) stateManager.set('wallpaper_xp4k_default', true);
+        const chosenWallpaper = forceXpDefault ? 'windowsxp' : (savedWallpaper || 'windowsxp');
+        this.applyWallpaper(WALLPAPERS.some(w => w.id === chosenWallpaper) ? chosenWallpaper : 'windowsxp');
         this.applyGridVisibility(stateManager.get('desktop_grid') !== false);
 
         this._bindDesktopClick();

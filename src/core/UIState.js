@@ -9,7 +9,7 @@
 import { createStore } from './Store.js';
 
 export const DEFAULT_SETTINGS = Object.freeze({
-    wallpaper: 'darkroom',
+    wallpaper: 'windowsxp',
     theme: 'graphite',
     fontScale: 100,
     soundEnabled: true,
