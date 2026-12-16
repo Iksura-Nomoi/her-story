@@ -352,6 +352,7 @@ class OSController {
     async startOS() {
         this.windowManager = new WindowManager();
         this.initDesktopManager();
+        this.bindHelpShortcut();
         const caseId = stateManager.get('currentCase') || 'case001';
         let loadedCase = await dataLoader.loadCase(caseId);
         if (!loadedCase) {
@@ -447,11 +448,7 @@ class OSController {
         });
 
         document.getElementById('btn-app-settings')?.addEventListener('click', () => {
-            if (!this.windowManager.activeApps.has('settings')) {
-                const app = new SettingsApp('settings', 'OS Settings', 500, 400, this.windowManager);
-                this.windowManager.activeApps.set('settings', app);
-                app.open();
-            } else this.windowManager.activeApps.get('settings').open();
+            this.openSettings();
         });
         document.getElementById('btn-app-submit')?.addEventListener('click', () => this.launchSubmitApp());
         document.addEventListener('LAUNCH_APP', (e) => {
@@ -659,19 +656,43 @@ class OSController {
             }, 800);
         });
     }
-        bindSystemCornerButtons() {
-        const helpBtn = document.getElementById('btn-help-system');
-        if (helpBtn) {
-            helpBtn.addEventListener('click', () => {
-                if (AudioController.click) AudioController.click();
-                if (!this.windowManager.activeApps.has('help')) {
-                    const app = new HelpApp('help', 'Investigation Guide', 480, 560, this.windowManager);
-                    this.windowManager.activeApps.set('help', app);
-                    app.open();
-                } else this.windowManager.activeApps.get('help').open();
-            });
+    openHelp(tab = 'case') {
+        if (!this.windowManager) return;
+        if (this.desktopEl && this.desktopEl.classList.contains('hidden')) return;
+        let app = this.windowManager.activeApps.get('help');
+        if (!app) {
+            app = new HelpApp('help', 'Investigation Guide', 480, 560, this.windowManager);
+            this.windowManager.activeApps.set('help', app);
         }
+        app.activeTab = tab === 'system' ? 'system' : 'case';
+        app.open();
+        if (app.element) app._renderBody();
+    }
 
+    openSettings(tab = 'preferences') {
+        if (!this.windowManager) return;
+        let app = this.windowManager.activeApps.get('settings');
+        if (!app) {
+            app = new SettingsApp('settings', 'OS Settings', 500, 400, this.windowManager);
+            this.windowManager.activeApps.set('settings', app);
+        }
+        app.activeTab = tab;
+        app.open();
+        if (app.element) app._renderBody();
+    }
+
+    bindHelpShortcut() {
+        eventBus.on('OPEN_HELP', ({ tab } = {}) => this.openHelp(tab || 'case'));
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'F1' || e.repeat) return;
+            if (this.desktopEl && this.desktopEl.classList.contains('hidden')) return;
+            e.preventDefault();
+            if (AudioController.click) AudioController.click();
+            this.openSettings('help');
+        });
+    }
+
+        bindSystemCornerButtons() {
         const archiveBtn = document.getElementById('btn-case-archive');
         if (archiveBtn) {
             archiveBtn.addEventListener('click', () => {
@@ -703,7 +724,7 @@ class OSController {
                 if (!helpOpen) {
                     NotificationManager.push({
                         title: 'Stuck?',
-                        body: 'The Investigation Guide can help — top right corner.',
+                        body: 'The Investigation Guide can help — open Settings → Help or press F1.',
                         kind: 'system'
                     });
                 }

@@ -69,10 +69,10 @@ const BRIEFING_PAGES = [
         title: 'If You Get Stuck',
         body: `
             <p>Every case can be solved with what's already in your
-            workspace. If you're stuck, open the <strong>Help System</strong>
-            from the system corner — it offers tiered hints, from a gentle
-            nudge to a direct pointer, without spoiling the full solution
-            unless you ask for it.</p>
+            workspace. If you're stuck, open the <strong>Investigation Guide</strong>
+            from Settings → Help (or press <strong>F1</strong>) — it offers tiered
+            hints, from a gentle nudge to a direct pointer, without spoiling the
+            full solution unless you ask for it.</p>
             <p>You're clear to begin. Good hunting, Operator.</p>
         `
     }

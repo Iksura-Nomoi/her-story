@@ -53,6 +53,7 @@ export class SettingsApp extends BaseApp {
         this.element.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === this.activeTab));
         if (this.activeTab === 'appearance') body.innerHTML = this._appearanceHtml();
         else if (this.activeTab === 'badges') body.innerHTML = this._badgesHtml();
+        else if (this.activeTab === 'help') body.innerHTML = this._helpHtml();
         else body.innerHTML = this._preferencesHtml();
         this._bindAppEvents();
     }
@@ -97,7 +98,7 @@ export class SettingsApp extends BaseApp {
     }
 
     _appearanceHtml() {
-        const currentWallpaper = stateManager.get('wallpaper') || 'blueprint';
+        const currentWallpaper = stateManager.get('wallpaper') || 'windowsxp';
         const gridOn = stateManager.get('desktop_grid') !== false;
         const currentTheme = this.settings.theme || 'default';
         const currentFontScale = this.settings.fontScale || 100;
@@ -155,6 +156,15 @@ export class SettingsApp extends BaseApp {
         `;
     }
 
+    _helpHtml() {
+        return `
+            ${this._row('CASE GUIDE', 'Tiered hints for the active case — from a gentle nudge to a direct pointer. Press F1 anywhere on the desktop to open this Help panel.',
+                '<button id="btn-settings-help-case" class="sys-button">Open Case Guide</button>')}
+            ${this._row('SYSTEM GUIDE', 'A reference for every application and tool in the operating environment.',
+                '<button id="btn-settings-help-system" class="sys-button">Open System Guide</button>')}
+        `;
+    }
+
     _bindAppEvents() {
         const soundChk = this.element.querySelector(`#set-sound-${this.id}`);
         const volSlider = this.element.querySelector(`#set-vol-${this.id}`);
@@ -169,6 +179,21 @@ export class SettingsApp extends BaseApp {
         const btnExport = this.element.querySelector('#btn-export-save');
         const btnImport = this.element.querySelector('#btn-import-save');
         const fileImport = this.element.querySelector('#import-save-file');
+        const btnHelpCase = this.element.querySelector('#btn-settings-help-case');
+        const btnHelpSystem = this.element.querySelector('#btn-settings-help-system');
+
+        if (btnHelpCase) {
+            btnHelpCase.addEventListener('click', () => {
+                if (AudioController.click) AudioController.click();
+                eventBus.emit('OPEN_HELP', { tab: 'case' });
+            });
+        }
+        if (btnHelpSystem) {
+            btnHelpSystem.addEventListener('click', () => {
+                if (AudioController.click) AudioController.click();
+                eventBus.emit('OPEN_HELP', { tab: 'system' });
+            });
+        }
 
         if (btnExport) {
             btnExport.addEventListener('click', () => {
