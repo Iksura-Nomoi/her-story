@@ -13,9 +13,9 @@
     --status-success: #50E3C2;
     --status-warning: #E3A03C;
 
-    /* Typography */
-    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    /* Typography: one consistent technical voice across the workstation. */
+    --font-ui: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+    --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 
     /* Motion Easing */
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -101,8 +101,8 @@ body, html {
     background-color: var(--bg-void);
     color: var(--text-primary);
     font-family: var(--font-ui);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     user-select: none;
