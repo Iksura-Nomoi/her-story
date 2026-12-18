@@ -104,7 +104,7 @@ export class SettingsApp extends BaseApp {
         const currentFontScale = this.settings.fontScale || 100;
 
         const swatches = WALLPAPERS.map(w => `
-            <button class="wallpaper-swatch ${w.id === currentWallpaper ? 'is-active' : ''}" data-wallpaper="${w.id}" title="${w.name}" style="background-image: url('assets/wallpapers/${w.file}');">
+            <button class="wallpaper-swatch ${w.id === currentWallpaper ? 'is-active' : ''}" data-wallpaper="${w.id}" title="${w.name}" style="background-image: url('assets/wallpapers/${w.file}'), url('public/assets/wallpapers/${w.file}');">
                 <span>${w.name}</span>
             </button>
         `).join('');
