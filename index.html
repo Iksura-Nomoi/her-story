@@ -83,13 +83,15 @@
         })();
     </script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" crossorigin="anonymous">
-    <!-- Bare "xterm" imports resolve locally under vite, and via this map
+    <!-- Bare npm imports resolve locally under vite, and via this map
          on plain static servers (which can't resolve npm specifiers). -->
     <script type="importmap">
     {
         "imports": {
             "xterm": "https://cdn.jsdelivr.net/npm/xterm@5.3.0/+esm",
-            "@xterm/addon-fit": "https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.11.0/+esm"
+            "@xterm/addon-fit": "https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.11.0/+esm",
+            "@surdeddd/wmkit": "https://cdn.jsdelivr.net/npm/@surdeddd/wmkit@0.15.0/+esm",
+            "@surdeddd/wmkit/dock": "https://cdn.jsdelivr.net/npm/@surdeddd/wmkit@0.15.0/dist/dock.js/+esm"
         }
     }
     </script>
@@ -195,7 +197,7 @@
 
     <!-- LANDING PAGE — first screen the player sees -->
     <div id="landing-page" class="fullscreen-layer hidden">
-        <video id="landing-bg" class="landing-bg-video" src="screen.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+        <video id="landing-bg" class="landing-bg-video" src="screen.mp4" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='public/screen.mp4';this.play().catch(()=>{});}" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
         <div class="landing-info-menu">
             <button id="btn-landing-info" class="landing-info-btn" aria-label="Info" aria-haspopup="true" aria-expanded="false">INFO</button>
             <div id="landing-info-popup" class="landing-info-popup hidden">
